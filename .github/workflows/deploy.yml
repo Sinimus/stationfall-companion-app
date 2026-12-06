@@ -13,15 +13,10 @@ env:
   IMAGE_NAME: ghcr.io/sinimus/stationfall-companion-app
 
 jobs:
-  # Lint, unit tests, build, image smoke test and browser test; nothing is
-  # pushed or deployed unless they pass
-  checks:
-    uses: ./.github/workflows/ci.yml
-    permissions:
-      contents: read
-
+  # No test job here (owner's rule RS261124-4: every tree is tested once).
+  # main changes only through pull requests; ci.yml tests their merge ref,
+  # the tree this push carries, and the ruleset of main requires its checks.
   build-and-deploy:
-    needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: read
