@@ -154,8 +154,8 @@ Live at **https://stationfall.sinimus.com** (Coolify on Hetzner, behind Cloudfla
 
 Two GitHub Actions workflows: `ci.yml` runs on pull requests (lint, unit tests, build, then the
 production image with a container smoke test and the browser test), and `deploy.yml` runs on push to
-`main`. `deploy.yml` calls `ci.yml` first, so nothing reaches the registry or Coolify unless the
-same checks pass. After them it builds a Docker image (multi-stage: Node static export → nginx serving
+`main`. `deploy.yml` runs no tests: `main` changes only through pull requests, and `ci.yml` tested
+their merge ref, the tree `main` gets (each tree is tested once). It builds a Docker image (multi-stage: Node static export → nginx serving
 `./out`), pushes it to `ghcr.io/sinimus/stationfall-companion-app`, then triggers a Coolify
 redeploy via its API. nginx serves the static export with clean-URL routing
 (`try_files $uri $uri.html`), long-cache for hashed `_next/static` assets, and no-cache for the
