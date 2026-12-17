@@ -4,16 +4,16 @@ minimumReleaseAge: 4320
 # Write exact versions to package.json on pnpm add.
 savePrefix: ''
 
-# Packages allowed to run install scripts; everything else is skipped.
+# Install scripts: true runs a package's script, false skips it on purpose.
+# allowBuilds is read by pnpm 10.26 and later; pnpm 11 removed
+# onlyBuiltDependencies and ignoredBuiltDependencies, and pnpm 12 fails the
+# install on any build script that is not listed here.
 # None is needed: install, lint, test and build work with all scripts off.
-onlyBuiltDependencies: []
-
-# Install scripts that are skipped on purpose (silences the pnpm warning):
 # - unrs-resolver: eslint-import-resolver-typescript; it ships prebuilt
 #   binaries as optional dependencies and the script only builds a
 #   fallback when none matches the platform.
-ignoredBuiltDependencies:
-  - unrs-resolver
+allowBuilds:
+  unrs-resolver: false
 minimumReleaseAgeExclude:
   # Renovate security update: pnpm@10.34.5
   - pnpm@10.34.5
