@@ -49,4 +49,37 @@ describe("search rules", () => {
       expect(search(c.query).some((r) => r.type === c.type && r.id === c.id)).toBe(true);
     }
   });
+
+  it("ranks an exact glossary name above entries that only mention it", () => {
+    // rules: src/lib/search.ts:44 title boost puts the exact glossary name at result 0
+    expect(search("Vyřazená")[0]).toMatchObject({ type: "glossary", id: "vyrazena" });
+  });
+
+  it("finds a glossary term from a short prefix of its name", () => {
+    // rules: src/lib/search.ts:44 prefix: true matches partial words typed on a phone
+    expect(search("antih").some((r) => r.type === "glossary" && r.id === "antihmota")).toBe(true);
+  });
+
+  it("finds a glossary term by its HP alias", () => {
+    // rules: src/lib/search.ts:29 aliases from glossary.json are indexed in the body
+    expect(search("HP")[0]).toMatchObject({ type: "glossary", id: "hracova-postava" });
+  });
+
+  it("finds sections by the Czech name of their actions", () => {
+    const sectionIds = search("Rušičky")
+      .filter((r) => r.type === "section")
+      .map((r) => r.id);
+    // rules: src/lib/search.ts:37 section body indexes action names via glossaryById
+    expect(sectionIds).toContain("hlavni-pocitac");
+    // rules: src/lib/search.ts:37 section body indexes action names via glossaryById
+    expect(sectionIds).toContain("bezpecnostni-stanice");
+  });
+
+  it("expands an upper-case synonym to its weapons", () => {
+    const ids = search("Zbraň").map((r) => r.id);
+    // rules: src/lib/search.ts:63 expandQuery lowercases query tokens before SYNONYMS lookup
+    expect(ids).toContain("hasak");
+    // rules: src/lib/search.ts:63 expandQuery lowercases query tokens before SYNONYMS lookup
+    expect(ids).toContain("pistole");
+  });
 });

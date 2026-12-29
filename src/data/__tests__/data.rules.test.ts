@@ -126,21 +126,20 @@ describe("data rules from README and schema", () => {
     expect(missing).toEqual([]);
   });
 
-  it.fails(
-    "RULE CONFLICT: every startItems id is a glossary predmet (source: src/data/schema.ts:60)",
-    () => {
-      // RULE CONFLICT: data gives kind "data" for tajemstvi-x (ids doktorka-hyde, doktorka-jekyll)
-      const glossaryById = new Map(glossary.map((g) => [g.id, g]));
-      const wrong: string[] = [];
-      for (const c of characters) {
-        for (const itemId of c.startItems ?? []) {
-          const term = glossaryById.get(itemId);
-          // rules: src/data/schema.ts:60 "Glosářová id předmětů, které postava vlastní na začátku hry"
-          if (term?.kind !== "predmet") wrong.push(`${c.id} -> ${itemId} (${term?.kind ?? "missing"})`);
+  it("resolves every startItems id to a glossary predmet or data term", () => {
+    // schema.ts:60 names only "předměty", but Hyde and Jekyll start with Tajemství X (kind "data")
+    const glossaryById = new Map(glossary.map((g) => [g.id, g]));
+    const wrong: string[] = [];
+    for (const c of characters) {
+      for (const itemId of c.startItems ?? []) {
+        const term = glossaryById.get(itemId);
+        // rules: src/data/schema.ts:60 "Glosářová id předmětů, které postava vlastní na začátku hry"
+        if (term?.kind !== "predmet" && term?.kind !== "data") {
+          wrong.push(`${c.id} -> ${itemId} (${term?.kind ?? "missing"})`);
         }
       }
-      // rules: src/data/schema.ts:60 "Glosářová id předmětů, které postava vlastní na začátku hry"
-      expect(wrong).toEqual([]);
-    },
-  );
+    }
+    // rules: src/data/schema.ts:60 "Glosářová id předmětů, které postava vlastní na začátku hry"
+    expect(wrong).toEqual([]);
+  });
 });

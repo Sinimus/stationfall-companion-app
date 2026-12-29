@@ -39,4 +39,20 @@ describe("splitText branches", () => {
     // rules: src/lib/linkify.ts:35-36 the matched name resolves to its glossary term
     expect(linked?.ref).toEqual({ kind: "glossary", id: "antihmota" });
   });
+
+  it("links the whole longer name when it contains a shorter linkable name", () => {
+    // rules: src/lib/linkify.ts:24 longest-name-first matches "Nouzový únikový modul" whole
+    expect(splitText("Nouzový únikový modul")).toEqual([
+      { text: "Nouzový únikový modul", ref: { kind: "section", id: "nouzovy-unikovy-modul" } },
+    ]);
+    // rules: src/lib/linkify.ts:24 longest-name-first matches "Provizorní oprava" whole
+    expect(splitText("Provizorní oprava")).toEqual([
+      { text: "Provizorní oprava", ref: { kind: "glossary", id: "provizorni-oprava" } },
+    ]);
+  });
+
+  it("does not link a name inside a longer word", () => {
+    // rules: src/lib/linkify.ts:26 (?<![\p{L}]) keeps "Data" from matching inside "metadata"
+    expect(splitText("metadata")).toEqual([{ text: "metadata" }]);
+  });
 });
